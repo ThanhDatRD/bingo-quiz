@@ -1,0 +1,12 @@
+[
+{"t":"Thủ đô của Nhật Bản là thành phố nào?","o":["Osaka","Kyoto","Tokyo","Nagoya"],"a":2},
+{"t":"Hành tinh nào gần Mặt Trời nhất?","o":["Sao Kim","Sao Thủy","Trái Đất","Sao Hỏa"],"a":1},
+{"t":"Một năm không nhuận có bao nhiêu ngày?","o":["364","365","366","360"],"a":1},
+{"t":"Nguyên tố hóa học có ký hiệu O là gì?","o":["Vàng","Bạc","Oxy","Sắt"],"a":2},
+{"t":"Ai là tác giả của Truyện Kiều?","o":["Nguyễn Du","Nguyễn Trãi","Hồ Xuân Hương","Nguyễn Đình Chiểu"],"a":0},
+{"t":"Đại dương lớn nhất thế giới là?","o":["Đại Tây Dương","Ấn Độ Dương","Bắc Băng Dương","Thái Bình Dương"],"a":3},
+{"t":"Vịnh Hạ Long thuộc tỉnh nào?","o":["Quảng Ninh","Hải Phòng","Thanh Hóa","Quảng Bình"],"a":0},
+{"t":"7 x 8 bằng bao nhiêu?","o":["54","56","58","64"],"a":1},
+{"t":"Quốc gia nào có diện tích lớn nhất thế giới?","o":["Canada","Trung Quốc","Mỹ","Nga"],"a":3},
+{"t":"Trộn màu xanh dương với màu vàng được màu gì?","o":["Xanh lá","Cam","Tím","Nâu"],"a":0}
+]
