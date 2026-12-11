@@ -8,6 +8,22 @@ h1,h2{margin:0 0 12px}.tm{font-size:56px;font-weight:800;color:#fbbf24}.sm{opaci
 button{font:inherit;font-weight:700;padding:14px 28px;border:0;border-radius:12px;background:#22c55e;color:#06220f;cursor:pointer;margin-top:10px}
 .qr svg{width:300px;height:300px;background:#fff;padding:10px;border-radius:12px}li{margin:4px 0}
 </style>
+<style>
+/* 🎄 Giao diện Giáng Sinh: xóa cả khối <style> này là trở về giao diện cũ */
+body{background:linear-gradient(160deg,#7f1d1d,#14532d) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 120px,#fff,transparent),radial-gradient(3px 3px at 160px 60px,#fff,transparent),radial-gradient(2px 2px at 50px 160px,#fff,transparent),radial-gradient(2px 2px at 130px 10px,#fff,transparent);background-size:200px 200px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:40px 200px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:8px;z-index:20;background:repeating-linear-gradient(90deg,#ef4444 0 22px,#fbbf24 22px 44px,#22c55e 44px 66px,#fff 66px 88px)}
+#app,.g{position:relative;z-index:1}
+.ban,.box{background:rgba(0,0,0,.38)}
+input{background:rgba(0,0,0,.4)}
+.opt,.o div,.c,.b{background:rgba(255,255,255,.16)}
+.opt.sel{background:#dc2626}
+.c.on,.b.on{background:#fbbf24;color:#111}
+.o .ok{background:#16a34a}
+.ban.win{background:#16a34a}
+</style>
 <div class=g><div class=box id=m></div><div id=s></div></div>
 <script src=/qrcode.js></script>
 <script>
@@ -20,13 +36,13 @@ new EventSource('/ev?k='+K).onmessage=e=>{S=JSON.parse(e.data);t0=Date.now();ren
 setInterval(()=>{const e=$('#tm');if(e&&S)e.textContent=Math.ceil(Math.max(0,S.left-(Date.now()-t0))/1000)},200);
 function render(){if(!S)return;const ph=S.ph,P=p=>esc(p.n)+' <span class=sm>('+esc(p.t)+')</span>';let m='';
 if(ph==='lobby'){let q='';try{const z=qrcode(0,'M');z.addData(url);z.make();q=z.createSvgTag(8,0)}catch(e){}
- m=`<h1>🎯 Bingo Quiz</h1><div style="display:flex;gap:30px;align-items:center"><div class=qr>${q}</div><div><h2>Quét mã QR để tham gia</h2><p class=sm>${esc(url)}</p><p style="font-size:40px;margin:8px 0">👥 ${S.np} người chơi</p><button onclick="act('next')">▶ Bắt đầu</button></div></div><p class=sm>${(S.names||[]).map(x=>esc(x.n)+' ('+esc(x.t)+')').join(' · ')}</p>`}
+ m=`<h1>🎄 Bingo Quiz 🎅</h1><div style="display:flex;gap:30px;align-items:center"><div class=qr>${q}</div><div><h2>Quét mã QR để tham gia</h2><p class=sm>${esc(url)}</p><p style="font-size:40px;margin:8px 0">👥 ${S.np} người chơi</p><button onclick="act('next')">▶ Bắt đầu</button></div></div><p class=sm>${(S.names||[]).map(x=>esc(x.n)+' ('+esc(x.t)+')').join(' · ')}</p>`}
 else if(S.q){const q=S.q;m=`<div class=sm>Câu ${S.qi+1}/${S.total}</div>${ph==='question'?'<div class=tm><span id=tm></span>s</div>':''}<h2 style="font-size:36px">${esc(q.t)}</h2><div class=o>${q.o.map((o,i)=>`<div class="${S.correct===i?'ok':''}">${'ABCD'[i]}. ${esc(o)}</div>`).join('')}</div>`;
  if(ph==='question')m+=`<p>Đã trả lời: ${S.na}/${S.np} · Đúng: ${S.nc}/3</p><button onclick="act('endq')">Kết thúc sớm</button>`;
  else{m+=`<h2>⚡ Nhanh nhất</h2>`+(S.fast.length?`<ol>${S.fast.map(p=>'<li>'+P(p)+'</li>').join('')}</ol>`:'<p>Không ai trả lời đúng.</p>');
   if(ph==='pick')m+=`<h2>👉 ${P(S.picker)} chọn số — <span id=tm class=tm style="font-size:32px"></span>s</h2><p class=sm>Thứ tự chọn: ${S.order.map((p,i)=>i===S.pi?'<b>'+esc(p.n)+'</b>':esc(p.n)).join(' → ')}</p>`;
   else m+=`<button onclick="act('next')">${S.called.length>=25||S.qi+1>=S.total?'🏁 Kết thúc':'▶ Câu tiếp theo'}</button>`}}
-else m=`<h1>🏁 Kết thúc trò chơi</h1><p>Chúc mừng các bạn nhận quà!</p>`;
+else m=`<h1>🏁 Kết thúc trò chơi</h1><p>🎁 Chúc mừng các bạn nhận quà! Merry Christmas 🎄</p>`;
 $('#m').innerHTML=m;
 $('#s').innerHTML=`<div class=box><h2>Bảng số</h2><div class=bd>${[...Array(25)].map((_,i)=>`<div class="b ${S.called.includes(i+1)?'on':''}">${i+1}</div>`).join('')}</div></div><div class=box style="margin-top:20px"><h2>🏆 Bingo (${S.win.length}/${S.max})</h2><ol>${S.win.map(p=>'<li>'+P(p)+'</li>').join('')}</ol><button style="background:#ef4444;color:#fff;font-size:14px;padding:8px 14px" onclick="confirm('Chơi lại từ đầu?')&&act('reset')">Reset</button></div>`}
 </script>

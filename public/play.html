@@ -12,13 +12,29 @@ input,button{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;ma
 .bingo{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:412px;background:#ef4444;color:#fff;font-size:24px;font-weight:800}
 #toast{position:fixed;top:10px;left:10px;right:10px;background:#000d;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
 </style>
+<style>
+/* 🎄 Giao diện Giáng Sinh: xóa cả khối <style> này là trở về giao diện cũ */
+body{background:linear-gradient(160deg,#7f1d1d,#14532d) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 120px,#fff,transparent),radial-gradient(3px 3px at 160px 60px,#fff,transparent),radial-gradient(2px 2px at 50px 160px,#fff,transparent),radial-gradient(2px 2px at 130px 10px,#fff,transparent);background-size:200px 200px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:40px 200px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:8px;z-index:20;background:repeating-linear-gradient(90deg,#ef4444 0 22px,#fbbf24 22px 44px,#22c55e 44px 66px,#fff 66px 88px)}
+#app,.g{position:relative;z-index:1}
+.ban,.box{background:rgba(0,0,0,.38)}
+input{background:rgba(0,0,0,.4)}
+.opt,.o div,.c,.b{background:rgba(255,255,255,.16)}
+.opt.sel{background:#dc2626}
+.c.on,.b.on{background:#fbbf24;color:#111}
+.o .ok{background:#16a34a}
+.ban.win{background:#16a34a}
+</style>
 <div id=app></div><div id=toast></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pid=localStorage.getItem('pid')||'',S=null,t0=0,v='',es;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({m:'Mất kết nối'}));
 const flash=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)};
-function form(){if(v==='f')return;v='f';$('#app').innerHTML=`<h2>🎯 Bingo Quiz</h2><input id=n placeholder="Họ và tên" maxlength=30><input id=t placeholder="Tổ (vd: Tổ 1)" maxlength=20><button style="background:#22c55e;font-weight:700" onclick=join()>Vào chơi</button>`}
+function form(){if(v==='f')return;v='f';$('#app').innerHTML=`<h2>🎄 Bingo Quiz 🎅</h2><input id=n placeholder="Họ và tên" maxlength=30><input id=t placeholder="Tổ (vd: Tổ 1)" maxlength=20><button style="background:#22c55e;font-weight:700" onclick=join()>Vào chơi</button>`}
 async function join(){const r=await post('/join',{name:$('#n').value,team:$('#t').value});if(r.pid){pid=r.pid;localStorage.setItem('pid',pid);start()}else flash(r.m||'Lỗi')}
 function start(){es&&es.close();es=new EventSource('/ev?pid='+pid);es.onmessage=e=>{S=JSON.parse(e.data);t0=Date.now();draw()}}
 const ans=i=>post('/answer',{pid,o:i}),pick=n=>post('/pick',{pid,n}),bingo=()=>post('/bingo',{pid}).then(r=>flash(r.m||'...'));
