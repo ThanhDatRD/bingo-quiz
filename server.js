@@ -8,6 +8,7 @@ L.push([0,6,12,18,24],[4,8,12,16,20]);
 const nlines=(c,d)=>L.filter(l=>l.every(i=>d.includes(c[i]))).length;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const nums=()=>[...Array(25)].map((_,i)=>i+1);
+const allDone=()=>Object.keys(G.pl).every(i=>G.pl[i].rank||G.ans[i]!==undefined); // người đã Bingo không cần trả lời nữa
 let G,clients=new Set();
 function reset(){if(G)clearTimeout(G.timer);G={ph:'lobby',q:-1,pl:{},called:[],ans:{},rank:[],picks:[],pi:0,tEnd:0,win:[],timer:0,correct:-1};push()}
 function startQ(){clearTimeout(G.timer);G.q++;if(G.q>=Q.length||G.called.length>=25)return end();
@@ -17,7 +18,8 @@ function endQ(){clearTimeout(G.timer);G.correct=Q[G.q].a;const n=Math.min(3,25-G
   G.pi=0;nextPick()}
 function nextPick(){clearTimeout(G.timer);
   if(G.pi>=G.picks.length){G.ph='between';G.tEnd=0;return push()}
-  G.ph='pick';G.tEnd=Date.now()+PT;const id=G.picks[G.pi];G.timer=setTimeout(()=>doPick(id,0),PT);push()}
+  G.ph='pick';G.tEnd=Date.now()+PT;const id=G.picks[G.pi];if(G.pl[id].rank)return doPick(id,0); // người đã Bingo: tự bốc số ngẫu nhiên, nhường lượt
+  G.timer=setTimeout(()=>doPick(id,0),PT);push()}
 function doPick(pid,n){if(G.ph!=='pick'||G.picks[G.pi]!==pid)return;
   if(!n||n<1||n>25||G.called.includes(n)){const r=nums().filter(x=>!G.called.includes(x));n=r[Math.random()*r.length|0]}
   G.called.push(n);G.pi++;nextPick()}
@@ -51,14 +53,14 @@ http.createServer(async(req,res)=>{
       const id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
       G.pl[id]={name,team,card:shuffle(nums()),rank:0,cool:0};push();return json({pid:id})}
     if(P==='/answer'){
-      const o=+b.o;if(!p||G.ph!=='question'||G.ans[pid]!==undefined||!(o>=0&&o<4))return json({ok:0});
+      const o=+b.o;if(!p||G.ph!=='question'||G.ans[pid]!==undefined||p.rank||!(o>=0&&o<4))return json({ok:0});
       G.ans[pid]=o;if(o===Q[G.q].a)G.rank.push(pid);
-      if(G.rank.length>=3||Object.keys(G.ans).length>=Object.keys(G.pl).length)endQ();else push();return json({ok:1})}
+      if(G.rank.length>=3||allDone())endQ();else push();return json({ok:1})}
     if(P==='/pick'){doPick(pid,+b.n);return json({ok:1})}
     if(P==='/bingo'){
       if(!p||p.rank||G.ph==='lobby'||G.ph==='end')return json({ok:0,m:'Không thể bấm lúc này'});
       if(Date.now()<p.cool)return json({ok:0,m:'Chờ vài giây rồi thử lại'});
-      if(nlines(p.card,G.called)>=3){G.win.push(pid);p.rank=G.win.length;if(G.win.length>=MAXW)end();else push();return json({ok:1,m:'🎉 BINGO!'})}
+      if(nlines(p.card,G.called)>=3){G.win.push(pid);p.rank=G.win.length;if(G.win.length>=MAXW)end();else if(G.ph==='pick'&&G.picks[G.pi]===pid)doPick(pid,0);else if(G.ph==='question'&&allDone())endQ();else push();return json({ok:1,m:'🎉 BINGO!'})}
       p.cool=Date.now()+3000;return json({ok:0,m:'❌ Chưa đủ 3 hàng!'})}
     if(P==='/h'){
       if(b.k!==KEY)return json({m:'Sai khóa host'},403);

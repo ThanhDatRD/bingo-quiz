@@ -5,10 +5,11 @@ input,button{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;ma
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tm{font-size:28px;font-weight:800;color:#fbbf24}
 .ban{background:#1e293b;border-radius:12px;padding:14px;margin:10px 0;text-align:center}.ban h3{margin:8px 0 0}.win{background:#16a34a;font-size:22px;font-weight:800}
 .opt{background:#334155;color:#fff;text-align:left}.opt.sel{background:#2563eb}.opt:disabled{opacity:.85}
-.card,.bd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+#app{max-width:440px;margin:0 auto}
+.card,.bd{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px auto}.card{max-width:240px}.bd{max-width:300px}.c{font-size:18px}
 .c,.b{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#334155;border-radius:10px;font-size:22px;font-weight:700;color:#fff;padding:0;margin:0}
 .c.on,.b.on{background:#f59e0b;color:#111}.b:not(:disabled){background:#22c55e;color:#06220f}
-.bingo{position:fixed;left:14px;right:14px;bottom:14px;width:auto;background:#ef4444;color:#fff;font-size:24px;font-weight:800}
+.bingo{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:412px;background:#ef4444;color:#fff;font-size:24px;font-weight:800}
 #toast{position:fixed;top:10px;left:10px;right:10px;background:#000d;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
 </style>
 <div id=app></div><div id=toast></div>
@@ -26,7 +27,7 @@ let h=`<div class=top><span><b>${esc(m.n)}</b> · ${esc(m.t)}</span><span class=
 if(m.rank)h+=`<div class="ban win">🎉 BINGO! Hạng ${m.rank}${m.rank<=S.max?' — nhận quà!':''}</div>`;
 if(ph==='lobby')h+=`<div class=ban>✅ Đã vào phòng.<br>Chờ host bắt đầu… (${S.np} người)</div>`;
 if(ph==='end')h+=`<div class=ban>🏁 Trò chơi kết thúc<br>${S.win.map((p,i)=>`${i+1}. ${esc(p.n)} (${esc(p.t)})`).join('<br>')}</div>`;
-if(ph==='question'){h+=`<div class=ban>Câu ${S.qi+1}/${S.total}<h3>${esc(S.q.t)}</h3></div>`+S.q.o.map((o,i)=>`<button class="opt ${m.ans===i?'sel':''}" ${m.ans!==null?'disabled':''} onclick=ans(${i})>${'ABCD'[i]}. ${esc(o)}</button>`).join('');if(m.ans!==null)h+='<div class=ban>Đã chốt đáp án, chờ kết quả…</div>'}
+if(ph==='question'){h+=`<div class=ban>Câu ${S.qi+1}/${S.total}<h3>${esc(S.q.t)}</h3></div>`+S.q.o.map((o,i)=>`<button class="opt ${m.ans===i?'sel':''}" ${m.ans!==null||m.rank?'disabled':''} onclick=ans(${i})>${'ABCD'[i]}. ${esc(o)}</button>`).join('');if(m.rank)h+='<div class=ban>👀 Bạn đã Bingo nên chỉ được xem, nhường các bạn khác!</div>';else if(m.ans!==null)h+='<div class=ban>Đã chốt đáp án, chờ kết quả…</div>'}
 if(ph==='pick'||ph==='between')h+=`<div class=ban>${m.ans===null?'⏱ Bạn chưa trả lời':m.ans===S.correct?'✅ Bạn trả lời đúng':'❌ Bạn trả lời sai'}<br>Đáp án: <b>${'ABCD'[S.correct]}. ${esc(S.q.o[S.correct])}</b><br>⚡ ${S.fast.map((p,i)=>`${i+1}. ${esc(p.n)}`).join(' · ')||'Không ai đúng'}</div>`;
 if(ph==='pick')h+=`<div class=ban>${m.turn?'👉 <b>Đến lượt bạn chọn một số!</b>':esc(S.picker.n)+' ('+esc(S.picker.t)+') đang chọn số…'}</div><div class=bd>`+[...Array(25)].map((_,i)=>{const n=i+1,c=S.called.includes(n);return`<button class="b ${c?'on':''}" ${c||!m.turn?'disabled':''} onclick=pick(${n})>${n}</button>`}).join('')+'</div>';
 h+=`<div class=ban style="padding:6px">Phiếu Bingo của bạn</div><div class=card>`+m.card.map(n=>`<div class="c ${S.called.includes(n)?'on':''}">${n}</div>`).join('')+'</div>';
